@@ -1,68 +1,160 @@
-import streamlit as st
+from __future__ import annotations
+
+from typing import Optional
+
 import pandas as pd
 import plotly.express as px
+import streamlit as st
 
-def load_data(file):
-    return pd.read_csv(file)
+from app_utils import (
+    booleanize,
+    dataframe_to_csv_bytes,
+    explode_delimited_series,
+    frequency_table,
+    load_csv,
+)
 
-def visualize_data(column, chart_type, data):
-    freq = data[column].value_counts()
-    percent = round((freq / len(data)) * 100, 2)  # 保留两位小数的百分比形式
 
-    # 创建新的 DataFrame，包含频次和百分比
-    summary_df = pd.DataFrame({'频次': freq, '百分比': percent})
-    summary_df.reset_index(inplace=True)
-    summary_df.rename(columns={'index': column}, inplace=True)  
+def _render_preview(df: pd.DataFrame) -> None:
+    with st.expander("数据预览", expanded=False):
+        st.dataframe(df.head(50), use_container_width=True)
 
-    # 使用 Streamlit 的 st.table() 函数显示表格
-    st.table(summary_df)
+
+def _plot_frequency_chart(
+    summary_df: pd.DataFrame,
+    label_column: str,
+    chart_type: str,
+    title: str,
+) -> None:
+    if summary_df.empty:
+        st.info("暂无可视化数据。")
+        return
 
     if chart_type == "柱状图":
-        fig = px.bar(summary_df, x=column, y='百分比')  # 使用列名替换 '选项'
-        fig.update_traces(texttemplate='%{y:.2f}%', textposition='outside')
+        fig = px.bar(summary_df, x=label_column, y="百分比(%)", text="百分比(%)")
     elif chart_type == "条形图":
-        fig = px.bar(summary_df, x='百分比', y=column, orientation='h')  # 使用列名替换 '选项'
-        fig.update_traces(texttemplate='%{x:.2f}%', textposition='outside')
+        fig = px.bar(
+            summary_df,
+            x="百分比(%)",
+            y=label_column,
+            orientation="h",
+            text="百分比(%)",
+        )
     else:
-        fig = px.pie(summary_df, names=column, values='百分比')  # 使用列名替换 '选项'
+        fig = px.pie(summary_df, values="百分比(%)", names=label_column, hole=0.2)
 
-    fig.update_layout(title=f"{column} 百分比")
-    st.plotly_chart(fig)
-    
-def single_choice_analysis(data):
-    column = st.selectbox("选择要分析的列", data.columns)
+    fig.update_traces(texttemplate="%{text:.2f}%" if chart_type != "饼图" else "%{percent:.2%}")
+    fig.update_layout(title=title, yaxis_title="百分比(%)", xaxis_title="频率")
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def _single_choice_analysis(df: pd.DataFrame) -> None:
+    st.subheader("单列/单选题分析")
+    column = st.selectbox("选择要分析的列", options=df.columns.tolist())
+    dropna = st.checkbox("忽略空值", value=True)
+    top_n = st.slider("仅展示前 N 个选项", min_value=0, max_value=20, value=0)
     chart_type = st.selectbox("选择图表类型", ["柱状图", "条形图", "饼图"])
-    visualize_data(column, chart_type, data)
 
-def multiple_choice_analysis(data):
-    selected_columns = st.multiselect("选择多个变量", data.columns)
-    new_column_name = st.text_input("为新的多重响应集命名")
-    
-    if st.button("创建多重响应集"):
-        if new_column_name != "":
-            data[new_column_name] = data[selected_columns].sum(axis=1)
-            st.write(f"已创建 '{new_column_name}' 多重响应集")
-            st.write(data.head())
-        else:
-            st.warning("请输入有效的名称")
+    summary = frequency_table(df[column], dropna=dropna, top_n=top_n or None)
+    summary = summary.rename(columns={"取值": column})
 
-    if new_column_name in data.columns:
-        chart_type = st.selectbox("选择图表类型", ["柱状图", "条形图", "饼图"])
-        visualize_data(new_column_name, chart_type, data)
+    st.write("频数表")
+    st.dataframe(summary, use_container_width=True)
 
-st.set_page_config(page_title="频率分析", layout="wide")
-st.title("频率分析")
+    st.download_button(
+        "下载频数表",
+        data=dataframe_to_csv_bytes(summary),
+        file_name=f"frequency_{column}.csv",
+        mime="text/csv",
+    )
 
-uploaded_file = st.sidebar.file_uploader("上传CSV文件")
+    _plot_frequency_chart(summary, column, chart_type, f"{column} 百分比分布")
 
-if uploaded_file:
-    data = load_data(uploaded_file)
-    st.write("已加载数据集")
-    question_type = st.sidebar.selectbox("选择题目类型", ["单选题", "多选题"])
-    
-    if question_type == "单选题":
-        single_choice_analysis(data)
+
+def _multi_choice_delimited(df: pd.DataFrame) -> Optional[pd.Series]:
+    source_column = st.selectbox("选择包含多选答案的列", options=df.columns.tolist())
+    delimiter = st.text_input("多选项之间的分隔符", value=";")
+    if not delimiter:
+        st.warning("请输入有效的分隔符。")
+        return None
+
+    exploded = explode_delimited_series(df[source_column], delimiter)
+    if exploded.empty:
+        st.info("未解析到有效的多选值，请检查分隔符或原始数据格式。")
+        return None
+    return exploded
+
+
+def _multi_choice_indicator(df: pd.DataFrame) -> Optional[pd.Series]:
+    selected_columns = st.multiselect("选择代表多选项的列", options=df.columns.tolist())
+    if not selected_columns:
+        st.info("请选择至少一个列。")
+        return None
+
+    indicator_df = pd.DataFrame({column: booleanize(df[column]) for column in selected_columns})
+    stacked = indicator_df.melt(var_name="选项", value_name="是否选择")
+    return stacked.loc[stacked["是否选择"], "选项"]
+
+
+def _multi_choice_analysis(df: pd.DataFrame) -> None:
+    st.subheader("多选题分析")
+    mode = st.radio("请选择多选数据结构", ["单列（以分隔符拆分）", "多列（指示变量）"])
+
+    if mode == "单列（以分隔符拆分）":
+        series = _multi_choice_delimited(df)
     else:
-        multiple_choice_analysis(data)
-else:
-    st.warning("请上传你的CSV文件")
+        series = _multi_choice_indicator(df)
+
+    if series is None:
+        return
+
+    top_n = st.slider("仅展示前 N 个选项", min_value=0, max_value=30, value=0, key="multi_top")
+    chart_type = st.selectbox("选择图表类型", ["柱状图", "条形图", "饼图"], key="multi_chart")
+
+    summary = frequency_table(series, dropna=True, top_n=top_n or None)
+    summary = summary.rename(columns={"取值": "选项"})
+
+    st.write("多选题汇总")
+    st.dataframe(summary, use_container_width=True)
+
+    st.download_button(
+        "下载多选题汇总",
+        data=dataframe_to_csv_bytes(summary),
+        file_name="multi_choice_summary.csv",
+        mime="text/csv",
+    )
+
+    _plot_frequency_chart(summary, "选项", chart_type, "多选题选项占比")
+
+
+def main() -> None:
+    st.set_page_config(page_title="频率分析", layout="wide")
+    st.title("频率分析")
+
+    uploaded_file = st.sidebar.file_uploader("上传 CSV 文件", type=["csv"])
+    if uploaded_file is None:
+        st.info("请在侧边栏上传 CSV 文件以进行频率分析。")
+        return
+
+    try:
+        df = load_csv(uploaded_file)
+    except Exception as error:  # pragma: no cover - Streamlit runtime feedback
+        st.error(f"读取 CSV 文件失败：{error}")
+        return
+
+    st.sidebar.metric("样本量", f"{len(df):,}")
+    st.sidebar.metric("字段数", f"{df.shape[1]:,}")
+
+    _render_preview(df)
+
+    analysis_type = st.radio("选择题型", ["单选题/单列", "多选题"])
+
+    if analysis_type == "单选题/单列":
+        _single_choice_analysis(df)
+    else:
+        _multi_choice_analysis(df)
+
+
+if __name__ == "__main__":
+    main()
+
