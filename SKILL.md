@@ -127,6 +127,52 @@ def load_csv(file_path, encodings=("utf-8", "utf-8-sig", "gbk")):
 df = load_csv("data.csv")
 ```
 
+## 二进制编码多选题分析
+
+当多选题以 `Q5_Choice1, Q5_Choice2, ..., Q5_Choice12` 形式存储（每列值为0或1）时，
+使用 `aggregate_binary_multi()` 而非 `explode_multi()`。
+
+```python
+def aggregate_binary_multi(df, col_prefix, col_range=None, col_names=None):
+    """
+    聚合二进制编码的多选题（每列=0/1）。
+
+    参数：
+      col_prefix: 列名前缀，如 "Q5_Choice"
+      col_range: range或列表，如 range(1,13) 表示Choice1~Choice12
+      col_names: 可选，每个选项的显示名称（与col_range等长）
+
+    返回：按选择率降序排列的频率表 DataFrame
+    """
+    if col_range is None:
+        # 自动检测该前缀的所有列
+        cols = sorted([c for c in df.columns if c.startswith(col_prefix)])
+    else:
+        cols = [f"{col_prefix}{i}" for i in col_range]
+
+    # 过滤掉不存在的列
+    cols = [c for c in cols if c in df.columns]
+    if not cols:
+        raise KeyError(f"未找到以'{col_prefix}'开头的列，请检查列名")
+
+    total = len(df)
+    rows = []
+    for i, col in enumerate(cols):
+        count = int(df[col].sum())
+        label = col_names[i] if col_names and i < len(col_names) else col
+        rows.append({
+            "选项": label,
+            "频次": count,
+            "选择率(%)": round(count / total * 100, 2)
+        })
+
+    result = pd.DataFrame(rows).sort_values("选择率(%)", ascending=False).reset_index(drop=True)
+    return result
+
+# 使用示例（Q5_Choice1 ~ Q5_Choice12 为0/1列）
+q5_freq = aggregate_binary_multi(df, "Q5_Choice", range(1, 13))
+```
+
 ## 频率分析
 
 ```python
