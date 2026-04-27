@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 880 480"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+
+  <!-- background -->
+  <rect width="880" height="480" rx="12" fill="#f8f9fa"/>
+
+  <!-- title -->
+  <text x="360" y="36" text-anchor="middle" font-size="16" font-weight="600" fill="#1a1a2e">survey-data-analysis Skill 模块架构</text>
+
+  <!-- ===== Layer 0: 数据输入 ===== -->
+  <rect x="40" y="60" width="640" height="52" rx="8" fill="#e8f4fd" stroke="#90caf9" stroke-width="1.5"/>
+  <text x="360" y="81" text-anchor="middle" font-size="11" font-weight="600" fill="#1565c0" dominant-baseline="central">数据输入层</text>
+  <text x="160" y="97" text-anchor="middle" font-size="10" fill="#1565c0" dominant-baseline="central">CSV</text>
+  <text x="280" y="97" text-anchor="middle" font-size="10" fill="#1565c0" dominant-baseline="central">XLSX</text>
+  <text x="400" y="97" text-anchor="middle" font-size="10" fill="#1565c0" dominant-baseline="central">SPSS (.sav)</text>
+  <text x="560" y="97" text-anchor="middle" font-size="10" fill="#1565c0" dominant-baseline="central">auto-detect</text>
+
+  <!-- arrow down -->
+  <line x1="360" y1="112" x2="360" y2="130" stroke="#90caf9" stroke-width="2"/>
+  <polygon points="355,128 365,128 360,136" fill="#90caf9"/>
+
+  <!-- ===== Layer 1: 数据预处理 ===== -->
+  <rect x="40" y="136" width="640" height="52" rx="8" fill="#fce4ec" stroke="#f48fb1" stroke-width="1.5"/>
+  <text x="360" y="157" text-anchor="middle" font-size="11" font-weight="600" fill="#880e4f" dominant-baseline="central">预处理层（每次必跑）</text>
+  <text x="130" y="173" text-anchor="middle" font-size="10" fill="#880e4f" dominant-baseline="central">类型识别</text>
+  <text x="260" y="173" text-anchor="middle" font-size="10" fill="#880e4f" dominant-baseline="central">量表归一化</text>
+  <text x="390" y="173" text-anchor="middle" font-size="10" fill="#880e4f" dominant-baseline="central">样本质检清洗</text>
+  <text x="570" y="173" text-anchor="middle" font-size="10" fill="#880e4f" dominant-baseline="central">二元/多选题编码</text>
+
+  <!-- arrow down -->
+  <line x1="360" y1="188" x2="360" y2="206" stroke="#f48fb1" stroke-width="2"/>
+  <polygon points="355,204 365,204 360,212" fill="#f48fb1"/>
+
+  <!-- ===== Layer 2: 核心分析 ===== -->
+  <!-- 五个小块并排 -->
+  <!-- 频率/交叉 -->
+  <rect x="40" y="212" width="118" height="80" rx="8" fill="#fff9e6" stroke="#ffe082" stroke-width="1.5"/>
+  <text x="99" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#5d3a00" dominant-baseline="central">描述统计</text>
+  <text x="99" y="253" text-anchor="middle" font-size="9" fill="#5d3a00" dominant-baseline="central">频率 / 交叉</text>
+  <text x="99" y="268" text-anchor="middle" font-size="9" fill="#5d3a00" dominant-baseline="central">多选展开</text>
+  <text x="99" y="283" text-anchor="middle" font-size="9" fill="#5d3a00" dominant-baseline="central">卡方 / Cramér's V</text>
+
+  <!-- 量表分析 -->
+  <rect x="168" y="212" width="118" height="80" rx="8" fill="#f3e5f5" stroke="#ce93d8" stroke-width="1.5"/>
+  <text x="227" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#4a148c" dominant-baseline="central">量表分析</text>
+  <text x="227" y="253" text-anchor="middle" font-size="9" fill="#4a148c" dominant-baseline="central">李克特均值</text>
+  <text x="227" y="268" text-anchor="middle" font-size="9" fill="#4a148c" dominant-baseline="central">Top2/Bot2 Box</text>
+  <text x="227" y="283" text-anchor="middle" font-size="9" fill="#4a148c" dominant-baseline="central">NPS / CSAT / CES</text>
+
+  <!-- 显著性检验 -->
+  <rect x="296" y="212" width="118" height="80" rx="8" fill="#e8f5e9" stroke="#a5d6a7" stroke-width="1.5"/>
+  <text x="355" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#1b5e20" dominant-baseline="central">显著性检验</text>
+  <text x="355" y="253" text-anchor="middle" font-size="9" fill="#1b5e20" dominant-baseline="central">t / Mann-Whitney</text>
+  <text x="355" y="268" text-anchor="middle" font-size="9" fill="#1b5e20" dominant-baseline="central">ANOVA / Kruskal</text>
+  <text x="355" y="283" text-anchor="middle" font-size="9" fill="#1b5e20" dominant-baseline="central">卡方 自动派发</text>
+
+  <!-- 驱动 / IPA -->
+  <rect x="424" y="212" width="118" height="80" rx="8" fill="#e3f2fd" stroke="#90caf9" stroke-width="1.5"/>
+  <text x="483" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#0d47a1" dominant-baseline="central">驱动 / IPA</text>
+  <text x="483" y="253" text-anchor="middle" font-size="9" fill="#0d47a1" dominant-baseline="central">逻辑回归 β</text>
+  <text x="483" y="268" text-anchor="middle" font-size="9" fill="#0d47a1" dominant-baseline="central">重要性-表现矩阵</text>
+  <text x="483" y="283" text-anchor="middle" font-size="9" fill="#0d47a1" dominant-baseline="central">Penalty-Reward</text>
+
+  <!-- 市研专题 -->
+  <rect x="552" y="212" width="128" height="80" rx="8" fill="#fff3e0" stroke="#ffcc80" stroke-width="1.5"/>
+  <text x="616" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#e65100" dominant-baseline="central">市研专题</text>
+  <text x="616" y="253" text-anchor="middle" font-size="9" fill="#e65100" dominant-baseline="central">PSM / Gabor-Granger</text>
+  <text x="616" y="268" text-anchor="middle" font-size="9" fill="#e65100" dominant-baseline="central">MaxDiff / Kano / TURF</text>
+  <text x="616" y="283" text-anchor="middle" font-size="9" fill="#e65100" dominant-baseline="central">Conjoint + WTP</text>
+
+  <!-- arrow down -->
+  <line x1="360" y1="292" x2="360" y2="310" stroke="#bdbdbd" stroke-width="2"/>
+  <polygon points="355,308 365,308 360,316" fill="#bdbdbd"/>
+
+  <!-- ===== Layer 3: 建模层 ===== -->
+  <rect x="40" y="316" width="308" height="52" rx="8" fill="#fafafa" stroke="#bdbdbd" stroke-width="1.5"/>
+  <text x="194" y="337" text-anchor="middle" font-size="11" font-weight="600" fill="#424242" dominant-baseline="central">机器学习建模层</text>
+  <text x="100" y="356" text-anchor="middle" font-size="9" fill="#616161" dominant-baseline="central">决策树规则</text>
+  <text x="194" y="356" text-anchor="middle" font-size="9" fill="#616161" dominant-baseline="central">随机森林 / XGBoost</text>
+  <text x="300" y="356" text-anchor="middle" font-size="9" fill="#616161" dominant-baseline="central">关联规则 Apriori</text>
+
+  <rect x="372" y="316" width="308" height="52" rx="8" fill="#fafafa" stroke="#bdbdbd" stroke-width="1.5"/>
+  <text x="526" y="337" text-anchor="middle" font-size="11" font-weight="600" fill="#424242" dominant-baseline="central">用户分群层</text>
+  <text x="430" y="356" text-anchor="middle" font-size="9" fill="#616161" dominant-baseline="central">K-Means / 层次</text>
+  <text x="526" y="356" text-anchor="middle" font-size="9" fill="#616161" dominant-baseline="central">EFA / PCA / α 信度</text>
+  <text x="638" y="356" text-anchor="middle" font-size="9" fill="#616161" dominant-baseline="central">Persona 卡片</text>
+
+  <!-- arrow down -->
+  <line x1="360" y1="368" x2="360" y2="386" stroke="#bdbdbd" stroke-width="2"/>
+  <polygon points="355,384 365,384 360,392" fill="#bdbdbd"/>
+
+  <!-- ===== Layer 4: 输出 ===== -->
+  <rect x="40" y="392" width="640" height="52" rx="8" fill="#e8eaf6" stroke="#9fa8da" stroke-width="1.5"/>
+  <text x="360" y="413" text-anchor="middle" font-size="11" font-weight="600" fill="#1a237e" dominant-baseline="central">输出层（自动保存）</text>
+  <text x="220" y="430" text-anchor="middle" font-size="10" fill="#283593" dominant-baseline="central">分析结果.xlsx（多 sheet）</text>
+  <text x="500" y="430" text-anchor="middle" font-size="10" fill="#283593" dominant-baseline="central">Markdown 分析报告 + 质检</text>
+
+  <!-- 质检标记：覆盖 Phase 1-3（预处理 / 核心分析 / 建模分群） -->
+  <!-- 大括号：从 y=136（Layer 1 顶）到 y=368（Layer 3 底），尖端在 y=252 -->
+  <path d="M 700 140 Q 712 140 712 152 L 712 246 Q 712 252 720 252 Q 712 252 712 258 L 712 352 Q 712 364 700 364"
+        fill="none" stroke="#ff7043" stroke-width="2.5"/>
+  <!-- 标签框 -->
+  <rect x="724" y="220" width="142" height="64" rx="8" fill="#ff7043" opacity="0.95"/>
+  <text x="795" y="240" text-anchor="middle" font-size="11" fill="white" font-weight="700" dominant-baseline="central">每步自带质检 ✓</text>
+  <line x1="740" y1="252" x2="850" y2="252" stroke="white" stroke-width="0.8" opacity="0.6"/>
+  <text x="795" y="265" text-anchor="middle" font-size="9" fill="white" dominant-baseline="central">VIF · silhouette</text>
+  <text x="795" y="277" text-anchor="middle" font-size="9" fill="white" dominant-baseline="central">卡方期望频数 · 量表方差</text>
+
+</svg>
