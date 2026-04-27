@@ -97,13 +97,6 @@
 | TURF | 组合覆盖最大化 |
 | 品牌漏斗 + 品牌力指数 | 品牌健康度诊断 |
 
-## 与其他 Skill 的关系
-
-- **开放题 AI 文本处理** → [open-ended-text-analysis](https://github.com/huangzhenhao90/open-ended-text-analysis)
-- **行为日志 / 漏斗分析** → `funnel-analysis`
-- **定性访谈分析** → `interview-analyst`
-- **结果可视化** → 独立可视化 skill
-
 ## 依赖
 
 ```
